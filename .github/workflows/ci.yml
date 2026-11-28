@@ -1,0 +1,41 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/OlhaEDiz.Testes/OlhaEDiz.Testes.csproj -c Release --nologo -v q
+
+      - name: "os comprimentos ate o termo 70 contra a OEIS"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- comprimentos
+
+      - name: "a razao contra a constante de Conway"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- conway
+
+      - name: "os algarismos e as corridas do termo 70"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- algarismos
+
+      - name: "as sementes de 1 a 9999"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- sementes
+
+      - name: "o gerador por corridas contra o de bytes"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz
